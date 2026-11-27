@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check tag matches package.json
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          if [ "$PKG" != "$GITHUB_REF_NAME" ]; then echo "tag $GITHUB_REF_NAME != package.json $PKG"; exit 1; fi
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Validate and test
+        run: |
+          npx zapier-platform validate --without-style
+          npm test
+      - name: Build
+        run: |
+          npx zapier-platform build
+          mv build/build.zip "crossly-zapier-${GITHUB_REF_NAME}.zip"
+          mv build/source.zip "crossly-zapier-${GITHUB_REF_NAME}-source.zip"
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            crossly-zapier-${{ github.ref_name }}.zip
+            crossly-zapier-${{ github.ref_name }}-source.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: crossly-zapier-${{ github.ref_name }}
+          path: crossly-zapier-*.zip
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" crossly-zapier-*.zip \
+            --title "$GITHUB_REF_NAME" \
+            --notes "See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md). Build provenance: \`gh attestation verify crossly-zapier-${GITHUB_REF_NAME}.zip -R ${GITHUB_REPOSITORY}\`."
+      - name: zapier push
+        if: ${{ vars.ZAPIER_PUSH == 'true' }}
+        env:
+          ZAPIER_DEPLOY_KEY: ${{ secrets.ZAPIER_DEPLOY_KEY }}
+        run: |
+          if [ ! -f .zapierapprc ]; then echo "::error::.zapierapprc missing: run 'zapier register' once and commit it"; exit 1; fi
+          npx zapier-platform push

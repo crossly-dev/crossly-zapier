@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Syntax check
+        run: for f in index.js authentication.js lib/*.js triggers/*.js creates/*.js searches/*.js; do node --check "$f"; done
+      - name: zapier validate
+        run: npx zapier-platform validate --without-style
+      - name: Tests
+        run: npm test
+      - name: Build zip
+        run: npx zapier-platform build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: crossly-zapier-build
+          path: build/*.zip
+          if-no-files-found: error
