@@ -166,6 +166,12 @@ To list the integration publicly in the Zapier App Directory:
 
 Publishing requirements and timings change; see Zapier's [publishing guide](https://docs.zapier.com/platform/publish/public-integration).
 
+## Links
+
+- [Create a free Crossly account](https://crossly.net/register)
+- [Webhooks guide](https://crossly.net/docs/api-webhooks)
+- [All Crossly developer tools](https://github.com/crossly-dev)
+
 ## License
 
 [MIT](LICENSE)
