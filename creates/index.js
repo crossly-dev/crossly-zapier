@@ -355,7 +355,7 @@ const addTracking = {
   operation: {
     inputFields: [
       { key: 'id', label: 'Order', required: true, dynamic: DYNAMIC.order, helpText: 'Pick an order or map its Crossly order ID.' },
-      { key: 'trackingNumber', label: 'Tracking Number', required: true },
+      { key: 'trackingNumber', label: 'Tracking Number', required: true, helpText: 'Spaces are removed.' },
       {
         key: 'carrier',
         label: 'Carrier',
@@ -376,7 +376,11 @@ const addTracking = {
       const response = await z.request({
         url: url(`/v1/orders/${encodeURIComponent(d.id)}/tracking`),
         method: 'POST',
-        body: compact({ trackingNumber: d.trackingNumber, carrier: d.carrier, labelCost: toNumber(d.labelCost) }),
+        body: compact({
+          trackingNumber: String(d.trackingNumber).replace(/\s+/g, ''),
+          carrier: d.carrier,
+          labelCost: toNumber(d.labelCost),
+        }),
       });
       return { id: d.id, ...response.data };
     },

@@ -50,7 +50,8 @@ Turning a Zap on calls `POST /v1/webhooks` with Zapier's hook URL and **only** t
 
 Every delivery is verified before it reaches your Zap: the `Crossly-Signature` header
 (`t=<unix>,v1=<hex HMAC-SHA256 of "t.rawBody">`) is checked in constant time with the secret Crossly returned when the
-webhook was created, and anything forged, tampered with or older than 5 minutes is dropped. Each Zap item is the
+webhook was created (any `v1=` may match, so deliveries during a secret rotation, which carry one `v1=` per secret,
+pass), and anything forged, tampered with or older than 5 minutes is dropped. Each Zap item is the
 event's `data` flattened, plus `id` (the event id, which Zapier dedupes on), `eventType` and `eventCreated`.
 
 | Trigger | Key | Crossly event | Fires when |

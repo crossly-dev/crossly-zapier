@@ -191,7 +191,7 @@ describe('creates', () => {
       .reply(200, { jobId: 'j1' });
     const result = await appTester(App.creates.add_tracking.operation.perform, {
       authData,
-      inputData: { id: 'o-1', trackingNumber: '9405', carrier: 'USPS', labelCost: '4.50', trackingUrl: 'https://x' },
+      inputData: { id: 'o-1', trackingNumber: '94 05', carrier: 'USPS', labelCost: '4.50', trackingUrl: 'https://x' },
     });
     expect(result).toEqual({ id: 'o-1', jobId: 'j1' });
     scope.done();
@@ -266,7 +266,10 @@ describe('searches', () => {
 
 describe('signature helpers', () => {
   it('parses headers field-wise and looks them up case-insensitively', () => {
-    expect(parseSignatureHeader('t=1700000000,v1=abc,v2=def')).toEqual({ t: 1700000000, v1: 'abc' });
+    const hex = 'ab'.repeat(32);
+    expect(parseSignatureHeader(`t=1700000000,v1=${hex},v2=def`)).toEqual({ t: 1700000000, v1: [hex] });
+    expect(parseSignatureHeader('t=1700000000,v1=abc')).toBeNull();
+    expect(parseSignatureHeader('t=17x,v1=' + hex)).toBeNull();
     expect(parseSignatureHeader('garbage')).toBeNull();
     expect(getHeader({ 'HTTP-CROSSLY-SIGNATURE': 'x' }, 'Crossly-Signature')).toBe('x');
   });
@@ -277,5 +280,14 @@ describe('signature helpers', () => {
     expect(verifySignature('{"a":1}', header, SECRET, now + 299)).toBe(true);
     expect(verifySignature('{"a":1}', header, SECRET, now + 301)).toBe(false);
     expect(verifySignature('{"a":2}', header, SECRET, now)).toBe(false);
+  });
+
+  it('accepts any v1 during a secret rotation', () => {
+    const now = 1700000000;
+    const current = sign('{"a":1}', now).split(',v1=')[1];
+    const previous = sign('{"a":1}', now, 'old_secret').split(',v1=')[1];
+    expect(verifySignature('{"a":1}', `t=${now},v1=${previous},v1=${current}`, SECRET, now)).toBe(true);
+    expect(verifySignature('{"a":1}', `t=${now},v1=${current},v1=${previous}`, SECRET, now)).toBe(true);
+    expect(verifySignature('{"a":1}', `t=${now},v1=${previous}`, SECRET, now)).toBe(false);
   });
 });

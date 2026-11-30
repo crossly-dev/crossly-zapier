@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-11-30
+
+### Fixed
+
+- Webhook triggers: the `Crossly-Signature` check accepts any `v1=` value in the header. During a secret rotation
+  Crossly sends `t=..,v1=<previous>,v1=<current>`; only the first `v1` was compared, so those deliveries were dropped.
+  `t` must be digits and each `v1` 64 hex characters.
+- **Add Tracking**: spaces are removed from the tracking number before it is sent.
+
 ## [1.1.0] - 2026-11-30
 
 ### Changed
