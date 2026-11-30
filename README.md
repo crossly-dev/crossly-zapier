@@ -150,7 +150,8 @@ gh attestation verify crossly-zapier-v0.1.0.zip -R crossly-dev/crossly-zapier
 ## Publishing to Zapier
 
 The integration is registered as **Crossly** (id `252020`, key `App252020`, see `.zapierapprc`); its first Zapier
-version is `1.0.0` (Zapier refuses a first version below that). One-time setup by a Crossly maintainer, already done:
+version is `1.0.0` (Zapier rejects a `0.x.y` version unless `0.(x-1).*` was pushed first, so the 0.x releases were
+never pushed). One-time setup by a Crossly maintainer, already done:
 
 1. `zapier login` (or `zapier login --sso`) with the Crossly Zapier developer account.
 2. `zapier register "Crossly"` in this repo. It writes `.zapierapprc` with the integration id; commit that file.
