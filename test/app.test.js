@@ -168,6 +168,50 @@ describe('creates', () => {
     scope.done();
   });
 
+  it('create_inventory_item never sends description or price', async () => {
+    const fields = App.creates.create_inventory_item.operation.inputFields.map((f) => f.key);
+    expect(fields).not.toContain('defaultDescription');
+    expect(fields).not.toContain('defaultPrice');
+    const scope = nock(API)
+      .post('/api/v1/inventory', { defaultTitle: 'Levis 501', sku: 'LEV-501' })
+      .reply(200, { id: 'inv-1', defaultTitle: 'Levis 501' });
+    await appTester(App.creates.create_inventory_item.operation.perform, {
+      authData,
+      inputData: { defaultTitle: 'Levis 501', sku: 'LEV-501', defaultDescription: 'x', defaultPrice: '84' },
+    });
+    scope.done();
+  });
+
+  it('add_tracking requires a carrier and sends trackingNumber, carrier, labelCost', async () => {
+    const fields = App.creates.add_tracking.operation.inputFields;
+    expect(fields.find((f) => f.key === 'carrier').required).toBe(true);
+    expect(fields.map((f) => f.key)).not.toContain('trackingUrl');
+    const scope = nock(API)
+      .post('/api/v1/orders/o-1/tracking', { trackingNumber: '9405', carrier: 'USPS', labelCost: 4.5 })
+      .reply(200, { jobId: 'j1' });
+    const result = await appTester(App.creates.add_tracking.operation.perform, {
+      authData,
+      inputData: { id: 'o-1', trackingNumber: '9405', carrier: 'USPS', labelCost: '4.50', trackingUrl: 'https://x' },
+    });
+    expect(result).toEqual({ id: 'o-1', jobId: 'j1' });
+    scope.done();
+  });
+
+  it('update_order offers the 8 settable statuses and sends tracking fields', async () => {
+    const status = App.creates.update_order.operation.inputFields.find((f) => f.key === 'status');
+    expect(status.choices).toEqual([
+      'needs_fulfillment', 'label_purchased', 'shipped', 'in_transit', 'delivered', 'completed', 'disputed', 'refunded',
+    ]);
+    const scope = nock(API)
+      .patch('/api/v1/orders/o-1', { status: 'shipped', trackingNumber: '1Z9', carrier: 'UPS', labelCost: 7 })
+      .reply(200, { id: 'o-1', status: 'shipped' });
+    await appTester(App.creates.update_order.operation.perform, {
+      authData,
+      inputData: { id: 'o-1', status: 'shipped', trackingNumber: '1Z9', carrier: 'UPS', labelCost: '7' },
+    });
+    scope.done();
+  });
+
   it('set_stock sends the bulk-quantity body', async () => {
     const scope = nock(API)
       .post('/api/v1/inventory/bulk-quantity', { ids: ['a', 'b'], mode: 'set', value: 3 })

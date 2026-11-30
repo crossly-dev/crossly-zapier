@@ -33,6 +33,8 @@ The integration authenticates with a Crossly **Personal Access Token**.
    | `listings:write` | Create / Update / Delist Listing |
    | `inventory:write` | Create / Update Inventory Item, Set Stock |
    | `orders:write` | Update Order, Add Tracking |
+   | `fulfillment:write` | Add Tracking, and Update Order for tracking number, carrier and a `shipped` / `in_transit` / `delivered` status only (the narrow scope for a shipping app; `orders:write` covers it) |
+   | `inbox:write` | Respond to Offer |
 
 3. In Zapier pick **Crossly**, choose *Connect a new account* and paste the token. Zapier checks it with
    `GET /v1/me` and labels the connection with your account email.
@@ -91,9 +93,9 @@ press **Send test** on the webhook in Crossly, or call `POST /v1/webhooks/{id}/t
 | Create Inventory Item | Action | `POST /v1/inventory` | `createInventory` | `inventory:write` |
 | Update Inventory Item | Action | `PATCH /v1/inventory/{id}` | `updateInventory` | `inventory:write` |
 | Set Stock | Action | `POST /v1/inventory/bulk-quantity` | `createInventoryBulkQuantity` | `inventory:write` |
-| Update Order | Action | `PATCH /v1/orders/{id}` | `updateOrder` | `orders:write` |
-| Add Tracking | Action | `POST /v1/orders/{id}/tracking` | `createOrderTracking` | `orders:write` |
-| Respond to Offer | Action | `POST /v1/offers/{id}/respond` | `createOfferRespond` | — |
+| Update Order | Action | `PATCH /v1/orders/{id}` | `updateOrder` | `orders:write` (or `fulfillment:write`, see above) |
+| Add Tracking | Action | `POST /v1/orders/{id}/tracking` | `createOrderTracking` | `orders:write` or `fulfillment:write` |
+| Respond to Offer | Action | `POST /v1/offers/{id}/respond` | `createOfferRespond` | `inbox:write` |
 | Find Listing by SKU | Search | `GET /v1/listings?sku=` | `listListings` | `listings:read` |
 | Find Inventory Item by SKU | Search | `GET /v1/inventory?sku=` | `listInventory` | `inventory:read` |
 | Find Order by ID | Search | `GET /v1/orders/{id}` | `getOrder` | `orders:read` |
@@ -104,6 +106,9 @@ Notes:
 
 - **Create Listing** sends `{ platforms, inventoryItemId?, data: { title, description, price, images, condition, brand, size, sku }, createInventoryItem?, clientReferenceId? }`. Pass an *Inventory Item ID* so the listing inherits the item and the sale cascade can find it. Repeating a *Client Reference ID* returns the existing listing instead of a duplicate.
 - **Update Listing** sends `{ changes, platforms? }`; leave *Platforms* empty to push everywhere the listing is live. **Update Inventory Item** does *not* touch live listings.
+- **Create / Update Inventory Item** carry item facts only. Description and price are listing facts (one item can sell at different prices on different marketplaces): set them with Create Listing or Update Listing.
+- **Update Order** sends any of `{ status, notes, trackingNumber, carrier, labelCost }`. *Status* is one of `needs_fulfillment`, `label_purchased`, `shipped`, `in_transit`, `delivered`, `completed`, `disputed`, `refunded`. *Label Cost* is what you paid for postage, in dollars, counted as cost of sale.
+- **Add Tracking** sends `{ trackingNumber, carrier, labelCost? }`; *Carrier* is required. The dropdown offers USPS, UPS, FedEx and DHL; any other carrier name can be entered as a custom value.
 - **Set Stock** sets, increases or decreases the *available* stock of one or more items in a single write; live listings follow in the background, and anything reaching 0 is delisted.
 - **Respond to Offer** acts on offers made on your **Crossly marketplace** listings (`GET /v1/offers`). Offers on other marketplaces arrive through the offer triggers but cannot be answered through the API.
 - Create actions send an `Idempotency-Key`, so a Zapier retry does not create a second listing or item.

@@ -1,7 +1,7 @@
 'use strict';
 
 const { url, compact, toNumber, idempotencyKey } = require('../lib/http');
-const { PLATFORMS, CONDITIONS } = require('../lib/constants');
+const { PLATFORMS, CONDITIONS, ORDER_STATUSES, CARRIERS } = require('../lib/constants');
 
 const platformsField = (required, helpText) => ({
   key: 'platforms',
@@ -12,10 +12,10 @@ const platformsField = (required, helpText) => ({
   helpText,
 });
 
+// No description or price: those are listing facts (one item can sell at different prices on different
+// marketplaces) and POST/PATCH /v1/inventory drops them. Set them with Create Listing / Update Listing.
 const inventoryFields = (titleRequired) => [
   { key: 'defaultTitle', label: 'Title', required: titleRequired, helpText: '1–140 characters.' },
-  { key: 'defaultDescription', label: 'Description', type: 'text' },
-  { key: 'defaultPrice', label: 'Price', type: 'number', helpText: 'Dollars, e.g. 84.00.' },
   { key: 'originalPrice', label: 'Original Price (MSRP)', type: 'number' },
   { key: 'brand', label: 'Brand' },
   { key: 'size', label: 'Size' },
@@ -31,8 +31,6 @@ const inventoryFields = (titleRequired) => [
 const inventoryBody = (d) =>
   compact({
     defaultTitle: d.defaultTitle,
-    defaultDescription: d.defaultDescription,
-    defaultPrice: toNumber(d.defaultPrice),
     originalPrice: toNumber(d.originalPrice),
     brand: d.brand,
     size: d.size,
@@ -65,7 +63,7 @@ const ORDER_SAMPLE = {
   platform: 'poshmark',
   status: 'shipped',
   trackingNumber: '9405511899561234567890',
-  carrier: 'usps',
+  carrier: 'USPS',
 };
 
 const createListing = {
@@ -287,19 +285,38 @@ const setStock = {
 const updateOrder = {
   key: 'update_order',
   noun: 'Order',
-  display: { label: 'Update Order', description: 'Updates the status or notes of an order.' },
+  display: { label: 'Update Order', description: 'Updates the status, notes, tracking or label cost of an order.' },
   operation: {
     inputFields: [
       { key: 'id', label: 'Order ID', required: true },
-      { key: 'status', label: 'Status', helpText: 'For example needs_fulfillment, shipped or delivered.' },
-      { key: 'notes', label: 'Notes', type: 'text' },
+      { key: 'status', label: 'Status', choices: ORDER_STATUSES },
+      { key: 'notes', label: 'Notes', type: 'text', helpText: 'Up to 2000 characters.' },
+      { key: 'trackingNumber', label: 'Tracking Number', helpText: 'Up to 100 characters.' },
+      {
+        key: 'carrier',
+        label: 'Carrier',
+        choices: CARRIERS,
+        helpText: 'The carrier of the tracking number. Pick one or enter another carrier name (up to 40 characters).',
+      },
+      {
+        key: 'labelCost',
+        label: 'Label Cost',
+        type: 'number',
+        helpText: 'What you paid for the postage, in dollars (0–10000). Counted as cost of sale.',
+      },
     ],
     // PATCH /v1/orders/{id} (updateOrder)
     perform: async (z, bundle) => {
       const d = bundle.inputData;
-      const body = compact({ status: d.status, notes: d.notes });
+      const body = compact({
+        status: d.status,
+        notes: d.notes,
+        trackingNumber: d.trackingNumber,
+        carrier: d.carrier,
+        labelCost: toNumber(d.labelCost),
+      });
       if (!Object.keys(body).length) {
-        throw new z.errors.Error('Set a status or notes.', 'no_changes', 400);
+        throw new z.errors.Error('Set at least one field to change.', 'no_changes', 400);
       }
       const response = await z.request({
         url: url(`/v1/orders/${encodeURIComponent(d.id)}`),
@@ -323,8 +340,19 @@ const addTracking = {
     inputFields: [
       { key: 'id', label: 'Order ID', required: true },
       { key: 'trackingNumber', label: 'Tracking Number', required: true },
-      { key: 'carrier', label: 'Carrier', helpText: 'For example usps, ups or fedex.' },
-      { key: 'trackingUrl', label: 'Tracking URL' },
+      {
+        key: 'carrier',
+        label: 'Carrier',
+        required: true,
+        choices: CARRIERS,
+        helpText: 'Pick one or enter another carrier name.',
+      },
+      {
+        key: 'labelCost',
+        label: 'Label Cost',
+        type: 'number',
+        helpText: 'What you paid for the postage, in dollars (0–10000). Counted as cost of sale.',
+      },
     ],
     // POST /v1/orders/{id}/tracking (createOrderTracking)
     perform: async (z, bundle) => {
@@ -332,7 +360,7 @@ const addTracking = {
       const response = await z.request({
         url: url(`/v1/orders/${encodeURIComponent(d.id)}/tracking`),
         method: 'POST',
-        body: compact({ trackingNumber: d.trackingNumber, carrier: d.carrier, trackingUrl: d.trackingUrl }),
+        body: compact({ trackingNumber: d.trackingNumber, carrier: d.carrier, labelCost: toNumber(d.labelCost) }),
       });
       return { id: d.id, ...response.data };
     },
