@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-30
+
+### Changed
+
+- Launch set for the Zapier App Directory: Stock Changed, Sale Detected and Listing Created triggers, the Create Inventory Item and Set Stock actions and the Find Inventory Item search stay visible. Every other trigger, action and search is hidden for now (Zaps already using them keep working) and comes back in a later version once it has live usage, as Zapier requires for publishing.
+
 ## [1.0.0] - 2026-11-30
 
 First version pushed to Zapier (integration `App252020`, private). `zapier validate` passes every integration check.
