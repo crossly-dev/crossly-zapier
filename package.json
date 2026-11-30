@@ -1,6 +1,6 @@
 {
   "name": "crossly-zapier",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Crossly for Zapier: multi-marketplace crossposting triggers, actions and searches for resellers.",
   "main": "index.js",
   "private": true,

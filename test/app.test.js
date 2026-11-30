@@ -26,7 +26,7 @@ describe('app definition', () => {
   // Schema validation of the compiled app runs in CI via `zapier-platform validate`.
 
   it('has one REST hook trigger per documented event', () => {
-    const keys = Object.keys(App.triggers);
+    const keys = Object.keys(App.triggers).filter((k) => App.triggers[k].operation.type === 'hook');
     expect(keys).toHaveLength(Object.keys(EVENTS).length);
     for (const event of Object.keys(EVENTS)) {
       const trigger = App.triggers[event.replace(/\./g, '_')];

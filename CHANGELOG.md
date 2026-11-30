@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-11-30
+
+First version pushed to Zapier (integration `App252020`, private). `zapier validate` passes every integration check.
+
+### Added
+
+- ID dropdowns: *Listing* (Update / Delist Listing), *Inventory Item(s)* (Create Listing, Update Inventory Item,
+  Set Stock), *Order* (Update Order, Add Tracking, Find Order by ID) and *Offer* (Respond to Offer, pending offers)
+  are filled from your recent records by hidden list triggers. Mapping an ID from an earlier step still works.
+- Typed trigger output fields: numbers, integers, booleans and datetimes are typed from the sample payload, nested
+  objects are listed as `parent__child` fields and line items as `lineItems[]…`, with readable labels.
+- `.zapierapprc` linking the repo to the registered integration; `v*` tags push to Zapier from CI.
+
+### Changed
+
+- Trigger descriptions start with "Triggers when …" as Zapier requires.
+- **Create Listing**: the *Client Reference ID* field is now *Your Reference* (input key `clientReference`; still sent
+  as `clientReferenceId`).
+- The token help text links to the authentication docs.
+- `flags.cleanInputData` is `false`: every action normalizes its own input.
+
 ## [0.2.0] - 2026-11-29
 
 ### Changed
@@ -39,5 +60,6 @@ All notable changes to this project are documented here. The format follows
 - Crossly error envelope mapping; `429` becomes a `ThrottledError` honouring `Retry-After`.
 - CI (validate, tests, build) and a tag release with build provenance attestation.
 
+[1.0.0]: https://github.com/crossly-dev/crossly-zapier/releases/tag/v1.0.0
 [0.2.0]: https://github.com/crossly-dev/crossly-zapier/releases/tag/v0.2.0
 [0.1.0]: https://github.com/crossly-dev/crossly-zapier/releases/tag/v0.1.0

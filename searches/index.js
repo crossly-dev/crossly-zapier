@@ -1,6 +1,7 @@
 'use strict';
 
 const { url, listOf } = require('../lib/http');
+const { DYNAMIC } = require('../triggers/dropdowns');
 
 const findListing = {
   key: 'find_listing',
@@ -55,7 +56,15 @@ const getOrder = {
   noun: 'Order',
   display: { label: 'Find Order by ID', description: 'Gets one order with its sale price, fees, SKU and line items.' },
   operation: {
-    inputFields: [{ key: 'id', label: 'Order ID', required: true }],
+    inputFields: [
+      {
+        key: 'id',
+        label: 'Order',
+        required: true,
+        dynamic: DYNAMIC.order,
+        helpText: 'Pick an order or map its Crossly order ID.',
+      },
+    ],
     // GET /v1/orders/{id} (getOrder)
     perform: async (z, bundle) => {
       const response = await z.request({

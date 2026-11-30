@@ -104,7 +104,10 @@ press **Send test** on the webhook in Crossly, or call `POST /v1/webhooks/{id}/t
 
 Notes:
 
-- **Create Listing** sends `{ platforms, inventoryItemId?, data: { title, description, price, images, condition, brand, size, sku }, createInventoryItem?, clientReferenceId? }`. Pass an *Inventory Item ID* so the listing inherits the item and the sale cascade can find it. Repeating a *Client Reference ID* returns the existing listing instead of a duplicate.
+- **Create Listing** sends `{ platforms, inventoryItemId?, data: { title, description, price, images, condition, brand, size, sku }, createInventoryItem?, clientReferenceId? }`. Pass an *Inventory Item ID* so the listing inherits the item and the sale cascade can find it. Repeating *Your Reference* (sent as `clientReferenceId`) returns the existing listing instead of a duplicate.
+- The *Listing*, *Inventory Item(s)*, *Order* and *Offer* fields are dropdowns of your recent records (hidden list
+  triggers over `GET /v1/listings`, `/v1/inventory`, `/v1/orders` and `/v1/offers?status=pending`, which need the
+  matching `:read` scope); you can still map an ID from an earlier step.
 - **Update Listing** sends `{ changes, platforms? }`; leave *Platforms* empty to push everywhere the listing is live. **Update Inventory Item** does *not* touch live listings.
 - **Create / Update Inventory Item** carry item facts only. Description and price are listing facts (one item can sell at different prices on different marketplaces): set them with Create Listing or Update Listing.
 - **Update Order** sends any of `{ status, notes, trackingNumber, carrier, labelCost }`. *Status* is one of `needs_fulfillment`, `label_purchased`, `shipped`, `in_transit`, `delivered`, `completed`, `disputed`, `refunded`. *Label Cost* is what you paid for postage, in dollars, counted as cost of sale.
@@ -146,7 +149,8 @@ gh attestation verify crossly-zapier-v0.1.0.zip -R crossly-dev/crossly-zapier
 
 ## Publishing to Zapier
 
-One-time setup by a Crossly maintainer:
+The integration is registered as **Crossly** (id `252020`, key `App252020`, see `.zapierapprc`); its first Zapier
+version is `1.0.0` (Zapier refuses a first version below that). One-time setup by a Crossly maintainer, already done:
 
 1. `zapier login` (or `zapier login --sso`) with the Crossly Zapier developer account.
 2. `zapier register "Crossly"` in this repo. It writes `.zapierapprc` with the integration id; commit that file.

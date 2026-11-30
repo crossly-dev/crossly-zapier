@@ -2,6 +2,7 @@
 
 const { url, compact, toNumber, idempotencyKey } = require('../lib/http');
 const { PLATFORMS, CONDITIONS, ORDER_STATUSES, CARRIERS } = require('../lib/constants');
+const { DYNAMIC } = require('../triggers/dropdowns');
 
 const platformsField = (required, helpText) => ({
   key: 'platforms',
@@ -79,6 +80,7 @@ const createListing = {
       {
         key: 'inventoryItemId',
         label: 'Inventory Item ID',
+        dynamic: DYNAMIC.inventoryItem,
         helpText: 'Recommended: the listing inherits the inventory item defaults and the sale cascade can find it.',
       },
       { key: 'title', label: 'Title' },
@@ -96,9 +98,9 @@ const createListing = {
         helpText: 'With no Inventory Item ID, also create the inventory item from these fields.',
       },
       {
-        key: 'clientReferenceId',
-        label: 'Client Reference ID',
-        helpText: 'Your own id (up to 100 characters). Repeating it returns the existing listing instead of a duplicate.',
+        key: 'clientReference',
+        label: 'Your Reference',
+        helpText: 'Your own reference (up to 100 characters). Repeating it returns the existing listing instead of a duplicate.',
       },
     ],
     // POST /v1/listings (createListing)
@@ -108,7 +110,7 @@ const createListing = {
         platforms: [].concat(d.platforms || []),
         inventoryItemId: d.inventoryItemId,
         createInventoryItem: optionalBoolean(d.createInventoryItem),
-        clientReferenceId: d.clientReferenceId,
+        clientReferenceId: d.clientReference,
       });
       body.data = compact({
         title: d.title,
@@ -141,7 +143,7 @@ const updateListing = {
   },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Listing ID', required: true },
+      { key: 'id', label: 'Listing', required: true, dynamic: DYNAMIC.listing, helpText: 'Pick a listing or map its Crossly listing ID.' },
       { key: 'price', label: 'Price', type: 'number' },
       { key: 'title', label: 'Title' },
       { key: 'description', label: 'Description', type: 'text' },
@@ -174,7 +176,7 @@ const delistListing = {
   },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Listing ID', required: true },
+      { key: 'id', label: 'Listing', required: true, dynamic: DYNAMIC.listing, helpText: 'Pick a listing or map its Crossly listing ID.' },
       platformsField(false, 'Only delist from these marketplaces. Leave empty to delist everywhere.'),
     ],
     // DELETE /v1/listings/{id}?platforms= (deleteListing)
@@ -220,7 +222,14 @@ const updateInventoryItem = {
     description: 'Updates an inventory item. This does not push to live listings; use Update Listing for that.',
   },
   operation: {
-    inputFields: [{ key: 'id', label: 'Inventory Item ID', required: true }, ...inventoryFields(false)],
+    inputFields: [
+      {
+        key: 'id',
+        label: 'Inventory Item',
+        required: true,
+        dynamic: DYNAMIC.inventoryItem,
+        helpText: 'Pick an item or map its Crossly inventory item ID.',
+      }, ...inventoryFields(false)],
     // PATCH /v1/inventory/{id} (updateInventory)
     perform: async (z, bundle) => {
       const body = inventoryBody(bundle.inputData);
@@ -247,7 +256,14 @@ const setStock = {
   },
   operation: {
     inputFields: [
-      { key: 'ids', label: 'Inventory Item IDs', list: true, required: true },
+      {
+        key: 'ids',
+        label: 'Inventory Items',
+        list: true,
+        required: true,
+        dynamic: DYNAMIC.inventoryItem,
+        helpText: 'Pick items or map Crossly inventory item IDs.',
+      },
       { key: 'mode', label: 'Mode', required: true, default: 'set', choices: ['set', 'increase', 'decrease'] },
       {
         key: 'value',
@@ -288,7 +304,7 @@ const updateOrder = {
   display: { label: 'Update Order', description: 'Updates the status, notes, tracking or label cost of an order.' },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Order ID', required: true },
+      { key: 'id', label: 'Order', required: true, dynamic: DYNAMIC.order, helpText: 'Pick an order or map its Crossly order ID.' },
       { key: 'status', label: 'Status', choices: ORDER_STATUSES },
       { key: 'notes', label: 'Notes', type: 'text', helpText: 'Up to 2000 characters.' },
       { key: 'trackingNumber', label: 'Tracking Number', helpText: 'Up to 100 characters.' },
@@ -338,7 +354,7 @@ const addTracking = {
   },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Order ID', required: true },
+      { key: 'id', label: 'Order', required: true, dynamic: DYNAMIC.order, helpText: 'Pick an order or map its Crossly order ID.' },
       { key: 'trackingNumber', label: 'Tracking Number', required: true },
       {
         key: 'carrier',
@@ -377,7 +393,7 @@ const respondToOffer = {
   },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Offer ID', required: true },
+      { key: 'id', label: 'Offer', required: true, dynamic: DYNAMIC.offer, helpText: 'Pick a pending offer or map its Crossly offer ID.' },
       { key: 'action', label: 'Action', required: true, choices: ['accept', 'decline', 'counter'] },
       {
         key: 'counterCents',

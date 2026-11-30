@@ -3,6 +3,7 @@
 const EVENTS = require('../lib/events.json');
 const { url, listOf } = require('../lib/http');
 const { verifySignature, getHeader } = require('../lib/signature');
+const { outputFieldsFromSample } = require('../lib/fields');
 
 /** `order.created` → `order_created` (Zapier keys are [a-zA-Z][a-zA-Z0-9_]*). */
 const keyFor = (event) => event.replace(/\./g, '_');
@@ -77,7 +78,7 @@ const outputFieldsFor = (sample) => [
   { key: 'id', label: 'Event ID' },
   { key: 'eventType', label: 'Event Type' },
   { key: 'eventCreated', label: 'Event Created', type: 'datetime' },
-  ...Object.keys(sample.data || {}).map((key) => ({ key, label: key })),
+  ...outputFieldsFromSample(sample.data).filter((f) => !['id', 'eventType', 'eventCreated'].includes(f.key)),
 ];
 
 /**
@@ -141,6 +142,9 @@ const NOUNS = {
 
 const titleCase = (s) => s.replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
 
+/** `A new sale` → `a new sale`; leaves acronyms such as `API` alone. */
+const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+
 const triggers = {};
 for (const [event, meta] of Object.entries(EVENTS)) {
   const key = keyFor(event);
@@ -149,7 +153,7 @@ for (const [event, meta] of Object.entries(EVENTS)) {
     noun: NOUNS[event.split('.')[0]] || 'Event',
     display: {
       label: titleCase(meta.name),
-      description: `Triggers instantly when Crossly sends \`${event}\`: ${meta.description.replace(/\.$/, '')}.`,
+      description: `Triggers when ${lowerFirst(meta.description.replace(/\.$/, ''))}. Instant: Crossly sends \`${event}\`.`,
     },
     operation: {
       type: 'hook',
