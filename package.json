@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "jest": "^30.0.0",
-    "nock": "^14.0.0",
+    "nock": "^15.0.7",
     "zapier-platform-schema": "19.3.0",
     "zapier-platform-cli": "19.3.0"
   },
