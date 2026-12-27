@@ -21,7 +21,7 @@
 
 The integration authenticates with a Crossly **Personal Access Token**.
 
-1. In Crossly open **Settings → API & webhooks** and create a token (it starts with `crossly_pat_`).
+1. In Crossly open **Settings → API & developers → Personal Access Tokens** and create a token (it starts with `crossly_pat_`).
 2. Give it the scopes your Zaps need:
 
    | Scope | Needed for |
@@ -62,7 +62,7 @@ endpoint's docs page.
 
 Turning a Zap on calls `POST /v1/webhooks` with Zapier's hook URL and **only** that trigger's event; turning it off calls
 `DELETE /v1/webhooks/{id}`. You will see the subscription (described `Zapier: <event>`) in
-**Settings → API & webhooks → Webhooks**.
+**Settings → API & developers → Webhooks**.
 
 Every delivery is verified before it reaches your Zap: the `Crossly-Signature` header
 (`t=<unix>,v1=<hex HMAC-SHA256 of "t.rawBody">`) is checked in constant time with the secret Crossly returned when the
