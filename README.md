@@ -1,25 +1,23 @@
-# Crossly for Zapier
+<p align="center">
+  <a href="https://crossly.net"><img src="https://crossly.net/logo.png" alt="Crossly" height="64"></a>
+</p>
+<h1 align="center">Crossly for Zapier</h1>
+<p align="center">Zapier integration for Crossly: instant triggers for sales, orders and offers, plus actions to crosspost, reprice and delist, for resellers.</p>
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/official-integration.svg" alt="Official Crossly integration" height="28"></a><br>
+  <a href="https://github.com/crossly-dev/crossly-zapier/actions/workflows/ci.yml"><img src="https://github.com/crossly-dev/crossly-zapier/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/crossly-dev/crossly-zapier/releases"><img src="https://img.shields.io/github/v/release/crossly-dev/crossly-zapier" alt="Release"></a>
+  <a href="https://github.com/zapier/zapier-platform"><img src="https://img.shields.io/badge/zapier--platform--core-19.3.0-ff4f00" alt="Zapier Platform"></a>
+  <a href="https://github.com/crossly-dev/crossly-zapier/blob/main/LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-zapier" alt="License"></a>
+</p>
+<p align="center">
+  <a href="https://crossly.net/docs">Docs</a> ·
+  <a href="https://crossly.net/docs/api-webhooks">Guide</a> ·
+  <a href="https://crossly.net/register">Free account</a> ·
+  <a href="https://github.com/crossly-dev">All Crossly repos</a>
+</p>
 
-[![CI](https://github.com/crossly-dev/crossly-zapier/actions/workflows/ci.yml/badge.svg)](https://github.com/crossly-dev/crossly-zapier/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/crossly-dev/crossly-zapier)](https://github.com/crossly-dev/crossly-zapier/releases)
-[![Zapier Platform](https://img.shields.io/badge/zapier--platform--core-19.3.0-ff4f00)](https://github.com/zapier/zapier-platform)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-
-A [Zapier Platform CLI](https://docs.zapier.com/platform/build-cli/overview) integration for
-[Crossly](https://crossly.net), the multi-marketplace crossposting platform for resellers. List once,
-sell on eBay, Poshmark, Mercari, Depop and more, and wire every sale, order, offer and stock change
-into the rest of your Zaps.
-
-- **21 instant triggers** (REST hooks): Crossly pushes the event to Zapier the moment it happens. No polling, no task burn.
-- **9 actions**: crosspost a listing, reprice, delist, add inventory, set stock, update an order, add tracking, answer an offer.
-- **3 searches**: find a listing or inventory item by SKU, get an order by id.
-
-Every endpoint, field and event name comes from the public OpenAPI spec
-([`https://crossly.net/openapi/seller.json`](https://crossly.net/openapi/seller.json)) and the
-[API docs](https://crossly.net/docs). Request bodies the spec does not model are taken from the
-endpoint's docs page.
-
-## Connect your account
+## Quick start
 
 The integration authenticates with a Crossly **Personal Access Token**.
 
@@ -41,6 +39,24 @@ The integration authenticates with a Crossly **Personal Access Token**.
 
 The token is sent as `Authorization: Bearer <token>` to `https://crossly.net/api`. It is stored by Zapier, never in
 your Zap's data.
+
+Then add a Crossly trigger or action to a Zap. The full list is under [Triggers](#triggers-instant-rest-hooks) and [Actions and searches](#actions-and-searches).
+
+## Overview
+
+A [Zapier Platform CLI](https://docs.zapier.com/platform/build-cli/overview) integration for
+[Crossly](https://crossly.net), the multi-marketplace crossposting platform for resellers. List once,
+sell on eBay, Poshmark, Mercari, Depop and more, and wire every sale, order, offer and stock change
+into the rest of your Zaps.
+
+- **21 instant triggers** (REST hooks): Crossly pushes the event to Zapier the moment it happens. No polling, no task burn.
+- **9 actions**: crosspost a listing, reprice, delist, add inventory, set stock, update an order, add tracking, answer an offer.
+- **3 searches**: find a listing or inventory item by SKU, get an order by id.
+
+Every endpoint, field and event name comes from the public OpenAPI spec
+([`https://crossly.net/openapi/seller.json`](https://crossly.net/openapi/seller.json)) and the
+[API docs](https://crossly.net/docs). Request bodies the spec does not model are taken from the
+endpoint's docs page.
 
 ## Triggers (instant, REST hooks)
 
@@ -100,7 +116,7 @@ press **Send test** on the webhook in Crossly, or call `POST /v1/webhooks/{id}/t
 | Find Listing by SKU | Search | `GET /v1/listings?sku=` | `listListings` | `listings:read` |
 | Find Inventory Item by SKU | Search | `GET /v1/inventory?sku=` | `listInventory` | `inventory:read` |
 | Find Order by ID | Search | `GET /v1/orders/{id}` | `getOrder` | `orders:read` |
-| (connection test) | Auth | `GET /v1/me` | `getMe` | — |
+| (connection test) | Auth | `GET /v1/me` | `getMe` | - |
 | (trigger on / off) | Hook | `POST /v1/webhooks`, `DELETE /v1/webhooks/{id}` | `createWebhook`, `deleteWebhook` | `webhooks:write` |
 
 Notes:
@@ -145,7 +161,7 @@ and pull request. Tagging `v*` runs `.github/workflows/release.yml`: it builds t
 attaches it to a GitHub Release and, when enabled, pushes it to Zapier. Check a release zip with:
 
 ```bash
-gh attestation verify crossly-zapier-v0.1.0.zip -R crossly-dev/crossly-zapier
+gh attestation verify crossly-zapier-v1.1.1.zip -R crossly-dev/crossly-zapier
 ```
 
 ## Publishing to Zapier
@@ -180,4 +196,14 @@ Publishing requirements and timings change; see Zapier's [publishing guide](http
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/crossly-dev/crossly-zapier/blob/main/LICENSE)
+
+---
+
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/crossly.svg" alt="Crossly"></a>
+</p>
+<p align="center">
+  <b>Crossly</b>: list once, sell everywhere.<br>
+  <a href="https://crossly.net">Website</a> · <a href="https://crossly.net/docs">API docs</a> · <a href="https://github.com/crossly-dev/crossly-sdk">SDK</a> · <a href="https://github.com/crossly-dev/crossly-cli">CLI</a> · <a href="https://github.com/crossly-dev/crossly-mcp">MCP</a> · <a href="https://github.com/crossly-dev">All repos</a>
+</p>
