@@ -11,7 +11,7 @@ module.exports = {
       type: 'password',
       required: true,
       helpText:
-        'Create one in Crossly under **Settings → API & webhooks** (it starts with `crossly_pat_`; see ' +
+        'Create one in Crossly under **Settings → API & developers → Personal Access Tokens** (it starts with `crossly_pat_`; see ' +
         '[how to create a token](https://crossly.net/docs/api-authentication)). ' +
         'Triggers need the `webhooks:write` scope; actions need the write scope of what they change ' +
         '(`listings:write`, `inventory:write`, `orders:write`).',

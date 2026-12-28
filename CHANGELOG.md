@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-28
+
+### Fixed
+
+- Trigger descriptions read "Triggers when a new sale…" instead of "Triggers when A new sale…".
+- The connection form names where a token is created: Settings → API & developers → Personal Access Tokens.
+
 ## [1.1.1] - 2026-11-30
 
 ### Fixed

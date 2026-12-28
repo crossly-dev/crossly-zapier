@@ -142,8 +142,8 @@ const NOUNS = {
 
 const titleCase = (s) => s.replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
 
-/** `A new sale` → `a new sale`; leaves acronyms such as `API` alone. */
-const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+/** `A new sale` → `a new sale`, `An order` → `an order`; leaves acronyms such as `API` alone. */
+const lowerFirst = (s) => (/^(?:[A-Z][a-z]|An? )/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 const triggers = {};
 for (const [event, meta] of Object.entries(EVENTS)) {
