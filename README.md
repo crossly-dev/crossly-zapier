@@ -7,7 +7,7 @@
   <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/official-integration.svg" alt="Official Crossly integration" height="28"></a><br>
   <a href="https://github.com/crossly-dev/crossly-zapier/actions/workflows/ci.yml"><img src="https://github.com/crossly-dev/crossly-zapier/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/crossly-dev/crossly-zapier/releases"><img src="https://img.shields.io/github/v/release/crossly-dev/crossly-zapier" alt="Release"></a>
-  <a href="https://github.com/zapier/zapier-platform"><img src="https://img.shields.io/badge/zapier--platform--core-19.3.0-ff4f00" alt="Zapier Platform"></a>
+  <a href="https://github.com/zapier/zapier-platform"><img src="https://img.shields.io/badge/zapier--platform--core-19.4.0-ff4f00" alt="Zapier Platform"></a>
   <a href="https://github.com/crossly-dev/crossly-zapier/blob/main/LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-zapier" alt="License"></a>
 </p>
 <p align="center">

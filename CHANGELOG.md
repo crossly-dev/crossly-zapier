@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-28
+
+### Changed
+
+- Zapier Platform core, schema and CLI 19.3.0 → 19.4.0.
+
 ## [1.1.2] - 2026-12-28
 
 ### Fixed
