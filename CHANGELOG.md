@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-29
+
+### Fixed
+
+- List fields (Colors, Tags, Image URLs, Platforms, Inventory Items) are untyped again, as in 1.1.2, so existing Zaps
+  can be migrated. Zapier reads an untyped field as text already and treats the explicit type added in 1.2.0 as a
+  breaking change.
+
 ## [1.2.0] - 2026-12-29
 
 ### Changed

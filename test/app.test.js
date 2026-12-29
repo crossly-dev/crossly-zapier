@@ -84,12 +84,14 @@ describe('app definition', () => {
       }
     });
 
-    it('types every list input field as a string', () => {
+    // Zapier treats an explicit type on a previously untyped field as a breaking change (C002) and refuses to
+    // migrate live Zaps, so list fields stay untyped, which Zapier already reads as text.
+    it('leaves every list input field untyped, as in 1.1.2', () => {
       const lists = fields.filter((f) => f.list);
       expect(lists.map((f) => `${f.step}.${f.key}`)).toEqual(
         expect.arrayContaining(['create_inventory_item.color', 'create_inventory_item.tags', 'create_inventory_item.images', 'set_stock.ids']),
       );
-      for (const f of lists) expect(f.type).toBe('string');
+      for (const f of lists) expect(f.type).toBeUndefined();
     });
   });
 });
