@@ -19,8 +19,13 @@ module.exports = {
   ],
   // GET /v1/me (operationId getMe): identity check — user, PAT scopes, plan.
   test: { url: url('/v1/me'), method: 'GET' },
+  // Identifies the account, never the app: Zapier already shows the app name beside the label. GET /v1/me answers
+  // a flat { userId, email, displayName, ... }; a { data: {...} } wrapper is read too. With nothing to show, the
+  // label is empty.
   connectionLabel: (z, bundle) => {
-    const me = bundle.inputData || {};
-    return me.email || me.displayName || me.userId || 'Crossly';
+    const body = bundle.inputData || {};
+    const me = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? { ...body, ...body.data } : body;
+    const pick = (v) => (typeof v === 'string' ? v.trim() : '');
+    return pick(me.email) || pick(me.displayName) || pick(me.userId);
   },
 };

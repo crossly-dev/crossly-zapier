@@ -34,6 +34,64 @@ describe('app definition', () => {
       expect(trigger.operation.sample.eventType).toBe(event);
     }
   });
+
+  describe('naming conventions', () => {
+    const steps = (group) => Object.values(App[group]);
+    const hooks = steps('triggers').filter((t) => t.operation.type === 'hook');
+    const fields = ['triggers', 'creates', 'searches'].flatMap((group) =>
+      steps(group).flatMap((step) => (step.operation.inputFields || []).map((field) => ({ step: step.key, ...field }))),
+    );
+
+    it('labels every instant trigger "New ..." or "Updated ..."', () => {
+      for (const t of hooks) expect(t.display.label).toMatch(/^(New|Updated) [A-Z]/);
+      expect(App.triggers.sale_detected.display.label).toBe('New Sale');
+      expect(App.triggers.listing_created.display.label).toBe('New Listing');
+      expect(App.triggers.inventory_quantity_changed.display.label).toBe('Updated Inventory Quantity');
+    });
+
+    it('describes every instant trigger in one sentence that starts "Triggers when"', () => {
+      for (const t of hooks) {
+        expect(t.display.description).toMatch(/^Triggers when [^.`]+\.$/);
+      }
+      expect(App.triggers.sale_detected.display.description).toBe('Triggers when a new sale is detected on any platform.');
+    });
+
+    it('starts action descriptions with a verb and search descriptions with "Finds"', () => {
+      for (const c of steps('creates')) expect(c.display.description).toMatch(/^[A-Z][a-z]+s[ ,][^.]+\.$/);
+      for (const s of steps('searches')) {
+        expect(s.display.label).toMatch(/^Find /);
+        expect(s.display.description).toMatch(/^Finds [^.]+\.$/);
+      }
+      expect(App.creates.create_inventory_item.display.description).toBe('Creates a new item in your inventory.');
+    });
+
+    it('never names the app in a label, description or help text', () => {
+      const texts = [
+        ...['triggers', 'creates', 'searches'].flatMap((group) =>
+          steps(group).flatMap((step) => [step.display.label, step.display.description]),
+        ),
+        ...fields.flatMap((f) => [f.label, f.helpText]),
+      ].filter(Boolean);
+      expect(texts.length).toBeGreaterThan(60);
+      for (const text of texts) expect(text).not.toMatch(/crossly/i);
+    });
+
+    it('writes help text as one sentence with no all-caps words other than ID and SKU', () => {
+      for (const f of fields.filter((x) => x.helpText)) {
+        expect(f.helpText).toMatch(/^[A-Z][^.]*\.$/);
+        const shouted = (f.helpText.match(/\b[A-Z]{2,}\b/g) || []).filter((w) => !['ID', 'SKU'].includes(w));
+        expect(shouted).toEqual([]);
+      }
+    });
+
+    it('types every list input field as a string', () => {
+      const lists = fields.filter((f) => f.list);
+      expect(lists.map((f) => `${f.step}.${f.key}`)).toEqual(
+        expect.arrayContaining(['create_inventory_item.color', 'create_inventory_item.tags', 'create_inventory_item.images', 'set_stock.ids']),
+      );
+      for (const f of lists) expect(f.type).toBe('string');
+    });
+  });
 });
 
 describe('authentication', () => {
@@ -52,6 +110,14 @@ describe('authentication', () => {
       inputData: { email: 'seller@example.com', userId: 'u1' },
     });
     expect(label).toBe('seller@example.com');
+  });
+
+  it('falls back to the display name, then the user id, and never to the app name', async () => {
+    const label = (inputData) => appTester(App.authentication.connectionLabel, { authData, inputData });
+    expect(await label({ displayName: 'Sam Seller', userId: 'u1' })).toBe('Sam Seller');
+    expect(await label({ email: null, displayName: null, userId: 'u1' })).toBe('u1');
+    expect(await label({ data: { email: 'wrapped@example.com' } })).toBe('wrapped@example.com');
+    expect(await label({})).toBe('');
   });
 
   it('surfaces the Crossly error envelope on 401', async () => {

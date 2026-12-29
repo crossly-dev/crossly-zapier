@@ -6,9 +6,9 @@ const { DYNAMIC } = require('../triggers/dropdowns');
 const findListing = {
   key: 'find_listing',
   noun: 'Listing',
-  display: { label: 'Find Listing by SKU', description: 'Finds a listing by its exact SKU.' },
+  display: { label: 'Find Listing', description: 'Finds a listing by its exact SKU.' },
   operation: {
-    inputFields: [{ key: 'sku', label: 'SKU', required: true }],
+    inputFields: [{ key: 'sku', label: 'SKU', required: true, helpText: 'The exact SKU to look for.' }],
     // GET /v1/listings?sku= (listListings)
     perform: async (z, bundle) => {
       const response = await z.request({
@@ -30,9 +30,9 @@ const findListing = {
 const findInventoryItem = {
   key: 'find_inventory_item',
   noun: 'Inventory Item',
-  display: { label: 'Find Inventory Item by SKU', description: 'Finds an inventory item by its exact SKU.' },
+  display: { label: 'Find Inventory Item', description: 'Finds an inventory item by its exact SKU.' },
   operation: {
-    inputFields: [{ key: 'sku', label: 'SKU', required: true }],
+    inputFields: [{ key: 'sku', label: 'SKU', required: true, helpText: 'The exact SKU to look for.' }],
     // GET /v1/inventory?sku= (listInventory)
     perform: async (z, bundle) => {
       const response = await z.request({
@@ -54,7 +54,7 @@ const findInventoryItem = {
 const getOrder = {
   key: 'get_order',
   noun: 'Order',
-  display: { label: 'Find Order by ID', description: 'Gets one order with its sale price, fees, SKU and line items.' },
+  display: { label: 'Find Order', description: 'Finds an order by its ID.' },
   operation: {
     inputFields: [
       {
@@ -62,7 +62,7 @@ const getOrder = {
         label: 'Order',
         required: true,
         dynamic: DYNAMIC.order,
-        helpText: 'Pick an order or map its Crossly order ID.',
+        helpText: 'Select an order, or map its ID from an earlier step.',
       },
     ],
     // GET /v1/orders/{id} (getOrder)

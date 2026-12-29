@@ -29,13 +29,13 @@ The integration authenticates with a Crossly **Personal Access Token**.
    | `webhooks:write` (+ `webhooks:read`) | every trigger (the integration registers one webhook per Zap) |
    | `orders:read`, `sales:read`, `listings:read`, `inventory:read`, `inbox:read` | receiving the matching events and the searches |
    | `listings:write` | Create / Update / Delist Listing |
-   | `inventory:write` | Create / Update Inventory Item, Set Stock |
+   | `inventory:write` | Create / Update Inventory Item, Update Inventory Quantity |
    | `orders:write` | Update Order, Add Tracking |
    | `fulfillment:write` | Add Tracking, and Update Order for tracking number, carrier and a `shipped` / `in_transit` / `delivered` status only (the narrow scope for a shipping app; `orders:write` covers it) |
    | `inbox:write` | Respond to Offer |
 
 3. In Zapier pick **Crossly**, choose *Connect a new account* and paste the token. Zapier checks it with
-   `GET /v1/me` and labels the connection with your account email.
+   `GET /v1/me` and labels the connection with your account email (or your display name or user ID when there is no email).
 
 The token is sent as `Authorization: Bearer <token>` to `https://crossly.net/api`. It is stored by Zapier, never in
 your Zap's data.
@@ -50,7 +50,7 @@ sell on eBay, Poshmark, Mercari, Depop and more, and wire every sale, order, off
 into the rest of your Zaps.
 
 - **21 instant triggers** (REST hooks): Crossly pushes the event to Zapier the moment it happens. No polling, no task burn.
-- **9 actions**: crosspost a listing, reprice, delist, add inventory, set stock, update an order, add tracking, answer an offer.
+- **9 actions**: crosspost a listing, reprice, delist, add inventory, update stock, update an order, add tracking, answer an offer.
 - **3 searches**: find a listing or inventory item by SKU, get an order by id.
 
 Every endpoint, field and event name comes from the public OpenAPI spec
@@ -72,29 +72,29 @@ event's `data` flattened, plus `id` (the event id, which Zapier dedupes on), `ev
 
 | Trigger | Key | Crossly event | Fires when |
 | --- | --- | --- | --- |
-| Sale Detected | `sale_detected` | `sale.detected` | A new sale was detected on any platform. |
-| Order Created | `order_created` | `order.created` | An order was created from a sale. |
-| Buyer Address Available | `order_address_available` | `order.address_available` | The buyer's shipping address arrived after the order was created: name, address and phone, ready to ship. |
-| Order Shipped | `order_shipped` | `order.shipped` | The order shipped: marked shipped, or the carrier's first in-network scan. Once per order. |
-| Order Delivered | `order_delivered` | `order.delivered` | The carrier reports the package delivered. |
-| Order Cancelled | `order_cancelled` | `order.cancelled` | An order was cancelled before it shipped. |
-| Order Refunded | `order_refunded` | `order.refunded` | An order was refunded, in full or in part: the amount, the running total and whether anything is left. |
-| Refund Issued | `refund_issued` | `refund.issued` | A refund was issued on a platform. |
-| Return Requested | `return_requested` | `return.requested` | A Crossly-marketplace buyer asked to return an order: the reason, their note and photos. |
-| Return Resolved | `return_resolved` | `return.resolved` | A return request closed: refunded in full or in part, no refund, or withdrawn by the buyer. |
-| Listing Created | `listing_created` | `listing.created` | A listing was published on a platform. |
-| Price Changed | `listing_price_changed` | `listing.price_changed` | A listing price changed, from any path: editor, repricer, API or bulk edit. |
-| Listing Delisted | `listing_delisted` | `listing.delisted` | A platform listing came down, on request or reported gone by the marketplace. |
-| Stock Changed | `inventory_quantity_changed` | `inventory.quantity_changed` | An item's stock changed, from any path (a sale, a cancellation, a return, an edit, the API): the counts after the change, and soldOut when none are left. |
-| Offer Received | `offer_received` | `offer.received` | A buyer made an offer. |
-| Offer Accepted | `offer_accepted` | `offer.accepted` | An offer was accepted, by you or an auto-respond rule. |
-| Offer Declined | `offer_declined` | `offer.declined` | An offer was declined. |
-| Offer Countered | `offer_countered` | `offer.countered` | An offer was countered. |
-| Message Received | `message_received` | `message.received` | A buyer sent you a message. |
-| Connection Lost | `connection_disconnected` | `connection.disconnected` | A platform session died; syncing for it has stopped until you reconnect. |
-| Automation Failed | `automation_failed` | `automation.failed` | An automation run failed. |
+| New Sale | `sale_detected` | `sale.detected` | A new sale is detected on any platform. |
+| New Order | `order_created` | `order.created` | A new order is created from a sale. |
+| New Buyer Address | `order_address_available` | `order.address_available` | The buyer's shipping address becomes available after an order is created. |
+| New Shipped Order | `order_shipped` | `order.shipped` | An order ships, either marked as shipped or first scanned by the carrier. |
+| New Delivered Order | `order_delivered` | `order.delivered` | The carrier reports an order's package as delivered. |
+| New Cancelled Order | `order_cancelled` | `order.cancelled` | An order is cancelled before it ships. |
+| New Order Refund | `order_refunded` | `order.refunded` | An order is refunded in full or in part. |
+| New Refund | `refund_issued` | `refund.issued` | A refund is issued on a platform. |
+| New Return Request | `return_requested` | `return.requested` | A buyer asks to return an order. |
+| New Resolved Return | `return_resolved` | `return.resolved` | A return request is closed, whether refunded, not refunded, or withdrawn by the buyer. |
+| New Listing | `listing_created` | `listing.created` | A new listing is published on a platform. |
+| Updated Listing Price | `listing_price_changed` | `listing.price_changed` | A listing's price changes for any reason, such as an edit, a repricing rule, or a bulk edit. |
+| New Delisted Listing | `listing_delisted` | `listing.delisted` | A listing is taken down from a platform, on request or by the marketplace. |
+| Updated Inventory Quantity | `inventory_quantity_changed` | `inventory.quantity_changed` | An item's stock quantity changes for any reason, such as a sale, return, or edit. |
+| New Offer | `offer_received` | `offer.received` | A buyer makes a new offer. |
+| New Accepted Offer | `offer_accepted` | `offer.accepted` | An offer is accepted, by you or by an auto-respond rule. |
+| New Declined Offer | `offer_declined` | `offer.declined` | An offer is declined. |
+| New Countered Offer | `offer_countered` | `offer.countered` | An offer is countered. |
+| New Message | `message_received` | `message.received` | A buyer sends you a new message. |
+| New Lost Connection | `connection_disconnected` | `connection.disconnected` | A platform connection is lost and syncing for it stops until you reconnect. |
+| New Failed Automation Run | `automation_failed` | `automation.failed` | An automation run fails. |
 
-**Sample data while building a Zap.** *Order Created* and *Sale Detected* load your three most recent orders
+**Sample data while building a Zap.** *New Order* and *New Sale* load your three most recent orders
 (`GET /v1/orders`) or sales (`GET /v1/sales`) mapped onto the webhook's field names, falling back to the documented
 sample when you have none. Every other trigger shows the documented sample payload from the
 [event catalog](https://crossly.net/docs/api-webhooks#event-catalog) (`lib/events.json`). To see a real delivery,
@@ -104,18 +104,18 @@ press **Send test** on the webhook in Crossly, or call `POST /v1/webhooks/{id}/t
 
 | Zapier step | Type | Endpoint | operationId | Scope |
 | --- | --- | --- | --- | --- |
-| Create Listing (Crosspost) | Action | `POST /v1/listings` | `createListing` | `listings:write` |
+| Create Listing | Action | `POST /v1/listings` | `createListing` | `listings:write` |
 | Update Listing | Action | `PATCH /v1/listings/{id}` | `updateListing` | `listings:write` |
 | Delist Listing | Action | `DELETE /v1/listings/{id}` | `deleteListing` | `listings:write` |
 | Create Inventory Item | Action | `POST /v1/inventory` | `createInventory` | `inventory:write` |
 | Update Inventory Item | Action | `PATCH /v1/inventory/{id}` | `updateInventory` | `inventory:write` |
-| Set Stock | Action | `POST /v1/inventory/bulk-quantity` | `createInventoryBulkQuantity` | `inventory:write` |
+| Update Inventory Quantity | Action | `POST /v1/inventory/bulk-quantity` | `createInventoryBulkQuantity` | `inventory:write` |
 | Update Order | Action | `PATCH /v1/orders/{id}` | `updateOrder` | `orders:write` (or `fulfillment:write`, see above) |
 | Add Tracking | Action | `POST /v1/orders/{id}/tracking` | `createOrderTracking` | `orders:write` or `fulfillment:write` |
 | Respond to Offer | Action | `POST /v1/offers/{id}/respond` | `createOfferRespond` | `inbox:write` |
-| Find Listing by SKU | Search | `GET /v1/listings?sku=` | `listListings` | `listings:read` |
-| Find Inventory Item by SKU | Search | `GET /v1/inventory?sku=` | `listInventory` | `inventory:read` |
-| Find Order by ID | Search | `GET /v1/orders/{id}` | `getOrder` | `orders:read` |
+| Find Listing | Search | `GET /v1/listings?sku=` | `listListings` | `listings:read` |
+| Find Inventory Item | Search | `GET /v1/inventory?sku=` | `listInventory` | `inventory:read` |
+| Find Order | Search | `GET /v1/orders/{id}` | `getOrder` | `orders:read` |
 | (connection test) | Auth | `GET /v1/me` | `getMe` | - |
 | (trigger on / off) | Hook | `POST /v1/webhooks`, `DELETE /v1/webhooks/{id}` | `createWebhook`, `deleteWebhook` | `webhooks:write` |
 
@@ -129,7 +129,7 @@ Notes:
 - **Create / Update Inventory Item** carry item facts only. Description and price are listing facts (one item can sell at different prices on different marketplaces): set them with Create Listing or Update Listing.
 - **Update Order** sends any of `{ status, notes, trackingNumber, carrier, labelCost }`. *Status* is one of `needs_fulfillment`, `label_purchased`, `shipped`, `in_transit`, `delivered`, `completed`, `disputed`, `refunded`. *Label Cost* is what you paid for postage, in dollars, counted as cost of sale.
 - **Add Tracking** sends `{ trackingNumber, carrier, labelCost? }`; *Carrier* is required. The dropdown offers USPS, UPS, FedEx and DHL; any other carrier name can be entered as a custom value.
-- **Set Stock** sets, increases or decreases the *available* stock of one or more items in a single write; live listings follow in the background, and anything reaching 0 is delisted.
+- **Update Inventory Quantity** sets, increases or decreases the *available* stock of one or more items in a single write; live listings follow in the background, and anything reaching 0 is delisted.
 - **Respond to Offer** acts on offers made on your **Crossly marketplace** listings (`GET /v1/offers`). Offers on other marketplaces arrive through the offer triggers but cannot be answered through the API.
 - Create actions send an `Idempotency-Key`, so a Zapier retry does not create a second listing or item.
 

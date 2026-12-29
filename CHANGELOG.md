@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-29
+
+### Changed
+
+- Naming aligned with Zapier's conventions, from Zapier's review. No trigger, action, search or field key changed,
+  so existing Zaps keep working.
+  - Trigger labels read "New …" or "Updated …": Sale Detected → New Sale, Listing Created → New Listing, Stock
+    Changed → Updated Inventory Quantity, and the same for every hidden trigger (Order Created → New Order, Price
+    Changed → Updated Listing Price, Offer Received → New Offer, Message Received → New Message, …).
+  - Trigger descriptions are one present-tense sentence starting "Triggers when", without the product name or the
+    event name.
+  - Actions and searches: Set Stock → Update Inventory Quantity, Create Listing (Crosspost) → Create Listing, Find
+    Listing by SKU → Find Listing, Find Inventory Item by SKU → Find Inventory Item, Find Order by ID → Find Order.
+    Descriptions start with "Creates", "Updates", "Finds" and so on, and do not name the product.
+  - Field help text is one sentence in sentence case, with no product name and no all-caps emphasis.
+  - List fields (Colors, Tags, Image URLs, Platforms, Inventory Items) are typed as text fields that allow
+    multiples.
+- Connection label: the account email, else the display name, else the user ID. It is empty when the account has
+  none of them, and no longer falls back to the product name.
+
 ## [1.1.3] - 2026-12-28
 
 ### Changed

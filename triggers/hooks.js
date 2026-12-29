@@ -140,21 +140,65 @@ const NOUNS = {
   automation: 'Automation',
 };
 
-const titleCase = (s) => s.replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
-
-/** `A new sale` → `a new sale`, `An order` → `an order`; leaves acronyms such as `API` alone. */
-const lowerFirst = (s) => (/^(?:[A-Z][a-z]|An? )/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+/**
+ * What Zapier shows for each trigger, written to Zapier's naming conventions: a "New <Noun>" or "Updated <Noun>"
+ * label and a one-sentence, present-tense description that starts "Triggers when" and names neither the app nor
+ * the event. lib/events.json keeps the API's own event names and descriptions.
+ */
+const DISPLAY = {
+  'sale.detected': ['New Sale', 'Triggers when a new sale is detected on any platform.'],
+  'order.created': ['New Order', 'Triggers when a new order is created from a sale.'],
+  'order.address_available': [
+    'New Buyer Address',
+    "Triggers when the buyer's shipping address becomes available after an order is created.",
+  ],
+  'order.shipped': [
+    'New Shipped Order',
+    'Triggers when an order ships, either marked as shipped or first scanned by the carrier.',
+  ],
+  'order.delivered': ['New Delivered Order', "Triggers when the carrier reports an order's package as delivered."],
+  'order.cancelled': ['New Cancelled Order', 'Triggers when an order is cancelled before it ships.'],
+  'order.refunded': ['New Order Refund', 'Triggers when an order is refunded in full or in part.'],
+  'refund.issued': ['New Refund', 'Triggers when a refund is issued on a platform.'],
+  'return.requested': ['New Return Request', 'Triggers when a buyer asks to return an order.'],
+  'return.resolved': [
+    'New Resolved Return',
+    'Triggers when a return request is closed, whether refunded, not refunded, or withdrawn by the buyer.',
+  ],
+  'listing.created': ['New Listing', 'Triggers when a new listing is published on a platform.'],
+  'listing.price_changed': [
+    'Updated Listing Price',
+    "Triggers when a listing's price changes for any reason, such as an edit, a repricing rule, or a bulk edit.",
+  ],
+  'listing.delisted': [
+    'New Delisted Listing',
+    'Triggers when a listing is taken down from a platform, on request or by the marketplace.',
+  ],
+  'inventory.quantity_changed': [
+    'Updated Inventory Quantity',
+    "Triggers when an item's stock quantity changes for any reason, such as a sale, return, or edit.",
+  ],
+  'offer.received': ['New Offer', 'Triggers when a buyer makes a new offer.'],
+  'offer.accepted': ['New Accepted Offer', 'Triggers when an offer is accepted, by you or by an auto-respond rule.'],
+  'offer.declined': ['New Declined Offer', 'Triggers when an offer is declined.'],
+  'offer.countered': ['New Countered Offer', 'Triggers when an offer is countered.'],
+  'message.received': ['New Message', 'Triggers when a buyer sends you a new message.'],
+  'connection.disconnected': [
+    'New Lost Connection',
+    'Triggers when a platform connection is lost and syncing for it stops until you reconnect.',
+  ],
+  'automation.failed': ['New Failed Automation Run', 'Triggers when an automation run fails.'],
+};
 
 const triggers = {};
 for (const [event, meta] of Object.entries(EVENTS)) {
   const key = keyFor(event);
+  if (!DISPLAY[event]) throw new Error(`triggers/hooks.js: add a DISPLAY label and description for ${event}`);
+  const [label, description] = DISPLAY[event];
   triggers[key] = {
     key,
     noun: NOUNS[event.split('.')[0]] || 'Event',
-    display: {
-      label: titleCase(meta.name),
-      description: `Triggers when ${lowerFirst(meta.description.replace(/\.$/, ''))}. Instant: Crossly sends \`${event}\`.`,
-    },
+    display: { label, description },
     operation: {
       type: 'hook',
       performSubscribe: subscribe(event),

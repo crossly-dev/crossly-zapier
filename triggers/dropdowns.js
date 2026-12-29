@@ -16,7 +16,7 @@ const dropdown = ({ key, noun, path, label, sample, paged = true, listKey = 'dat
   noun,
   display: {
     label: `List ${noun}s`,
-    description: `Lists your Crossly ${noun.toLowerCase()}s for dropdowns.`,
+    description: `Lists ${noun.toLowerCase()}s to choose from in dropdown fields.`,
     hidden: true,
   },
   operation: {

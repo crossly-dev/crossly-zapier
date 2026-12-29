@@ -7,6 +7,7 @@ const { DYNAMIC } = require('../triggers/dropdowns');
 const platformsField = (required, helpText) => ({
   key: 'platforms',
   label: 'Platforms',
+  type: 'string',
   list: true,
   required,
   choices: PLATFORMS,
@@ -16,16 +17,22 @@ const platformsField = (required, helpText) => ({
 // No description or price: those are listing facts (one item can sell at different prices on different
 // marketplaces) and POST/PATCH /v1/inventory drops them. Set them with Create Listing / Update Listing.
 const inventoryFields = (titleRequired) => [
-  { key: 'defaultTitle', label: 'Title', required: titleRequired, helpText: '1–140 characters.' },
+  { key: 'defaultTitle', label: 'Title', required: titleRequired, helpText: 'Between 1 and 140 characters.' },
   { key: 'originalPrice', label: 'Original Price (MSRP)', type: 'number' },
   { key: 'brand', label: 'Brand' },
   { key: 'size', label: 'Size' },
   { key: 'condition', label: 'Condition', choices: CONDITIONS },
-  { key: 'color', label: 'Colors', list: true },
-  { key: 'tags', label: 'Tags', list: true },
+  { key: 'color', label: 'Colors', type: 'string', list: true },
+  { key: 'tags', label: 'Tags', type: 'string', list: true },
   { key: 'sku', label: 'SKU' },
   { key: 'quantity', label: 'Quantity', type: 'integer' },
-  { key: 'images', label: 'Image URLs', list: true, helpText: 'HTTPS URLs; the first is the primary photo.' },
+  {
+    key: 'images',
+    label: 'Image URLs',
+    type: 'string',
+    list: true,
+    helpText: "The https links to the item's photos, with the primary photo first.",
+  },
   { key: 'notes', label: 'Private Notes', type: 'text' },
 ];
 
@@ -71,22 +78,22 @@ const createListing = {
   key: 'create_listing',
   noun: 'Listing',
   display: {
-    label: 'Create Listing (Crosspost)',
+    label: 'Create Listing',
     description: 'Creates a listing and crossposts it to the chosen marketplaces.',
   },
   operation: {
     inputFields: [
-      platformsField(true, 'Marketplaces to crosspost to (1–15).'),
+      platformsField(true, 'The marketplaces to post the listing to.'),
       {
         key: 'inventoryItemId',
         label: 'Inventory Item ID',
         dynamic: DYNAMIC.inventoryItem,
-        helpText: 'Recommended: the listing inherits the inventory item defaults and the sale cascade can find it.',
+        helpText: 'The inventory item this listing sells, so the listing inherits its details and a sale updates its stock.',
       },
       { key: 'title', label: 'Title' },
       { key: 'description', label: 'Description', type: 'text' },
-      { key: 'price', label: 'Price', type: 'number', helpText: 'Dollars.' },
-      { key: 'images', label: 'Image URLs', list: true },
+      { key: 'price', label: 'Price', type: 'number', helpText: 'The price in dollars.' },
+      { key: 'images', label: 'Image URLs', type: 'string', list: true },
       { key: 'condition', label: 'Condition', choices: CONDITIONS },
       { key: 'brand', label: 'Brand' },
       { key: 'size', label: 'Size' },
@@ -95,12 +102,12 @@ const createListing = {
         key: 'createInventoryItem',
         label: 'Also Create Inventory Item',
         type: 'boolean',
-        helpText: 'With no Inventory Item ID, also create the inventory item from these fields.',
+        helpText: 'When no inventory item is chosen, also creates one from these fields.',
       },
       {
         key: 'clientReference',
         label: 'Your Reference',
-        helpText: 'Your own reference (up to 100 characters). Repeating it returns the existing listing instead of a duplicate.',
+        helpText: 'Your own reference of up to 100 characters, which returns the existing listing instead of a duplicate when repeated.',
       },
     ],
     // POST /v1/listings (createListing)
@@ -139,15 +146,15 @@ const updateListing = {
   noun: 'Listing',
   display: {
     label: 'Update Listing',
-    description: 'Edits a listing and pushes the change to its live marketplace copies.',
+    description: 'Updates a listing and pushes the change to its live marketplace copies.',
   },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Listing', required: true, dynamic: DYNAMIC.listing, helpText: 'Pick a listing or map its Crossly listing ID.' },
+      { key: 'id', label: 'Listing', required: true, dynamic: DYNAMIC.listing, helpText: 'Select a listing, or map its ID from an earlier step.' },
       { key: 'price', label: 'Price', type: 'number' },
       { key: 'title', label: 'Title' },
       { key: 'description', label: 'Description', type: 'text' },
-      platformsField(false, 'Only update these marketplaces. Leave empty to update everywhere the listing is live.'),
+      platformsField(false, 'The marketplaces to update, or empty to update everywhere the listing is live.'),
     ],
     // PATCH /v1/listings/{id} (updateListing)
     perform: async (z, bundle) => {
@@ -172,12 +179,12 @@ const delistListing = {
   noun: 'Listing',
   display: {
     label: 'Delist Listing',
-    description: 'Takes a listing down everywhere, or only on the chosen marketplaces.',
+    description: 'Removes a listing from every marketplace, or only from the chosen ones.',
   },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Listing', required: true, dynamic: DYNAMIC.listing, helpText: 'Pick a listing or map its Crossly listing ID.' },
-      platformsField(false, 'Only delist from these marketplaces. Leave empty to delist everywhere.'),
+      { key: 'id', label: 'Listing', required: true, dynamic: DYNAMIC.listing, helpText: 'Select a listing, or map its ID from an earlier step.' },
+      platformsField(false, 'The marketplaces to delist from, or empty to delist everywhere.'),
     ],
     // DELETE /v1/listings/{id}?platforms= (deleteListing)
     perform: async (z, bundle) => {
@@ -197,7 +204,7 @@ const delistListing = {
 const createInventoryItem = {
   key: 'create_inventory_item',
   noun: 'Inventory Item',
-  display: { label: 'Create Inventory Item', description: 'Adds an item to your Crossly inventory.' },
+  display: { label: 'Create Inventory Item', description: 'Creates a new item in your inventory.' },
   operation: {
     inputFields: inventoryFields(true),
     // POST /v1/inventory (createInventory)
@@ -219,7 +226,7 @@ const updateInventoryItem = {
   noun: 'Inventory Item',
   display: {
     label: 'Update Inventory Item',
-    description: 'Updates an inventory item. This does not push to live listings; use Update Listing for that.',
+    description: 'Updates the details of an inventory item without changing its live listings.',
   },
   operation: {
     inputFields: [
@@ -228,7 +235,7 @@ const updateInventoryItem = {
         label: 'Inventory Item',
         required: true,
         dynamic: DYNAMIC.inventoryItem,
-        helpText: 'Pick an item or map its Crossly inventory item ID.',
+        helpText: 'Select an inventory item, or map its ID from an earlier step.',
       }, ...inventoryFields(false)],
     // PATCH /v1/inventory/{id} (updateInventory)
     perform: async (z, bundle) => {
@@ -251,32 +258,40 @@ const setStock = {
   key: 'set_stock',
   noun: 'Stock',
   display: {
-    label: 'Set Stock',
-    description: 'Sets, increases or decreases available stock on one or more items; live listings follow.',
+    label: 'Update Inventory Quantity',
+    description: 'Updates the available stock of one or more inventory items by setting, increasing, or decreasing it.',
   },
   operation: {
     inputFields: [
       {
         key: 'ids',
         label: 'Inventory Items',
+        type: 'string',
         list: true,
         required: true,
         dynamic: DYNAMIC.inventoryItem,
-        helpText: 'Pick items or map Crossly inventory item IDs.',
+        helpText: 'Select one or more inventory items, or use a search step to find them by SKU.',
       },
-      { key: 'mode', label: 'Mode', required: true, default: 'set', choices: ['set', 'increase', 'decrease'] },
+      {
+        key: 'mode',
+        label: 'Mode',
+        required: true,
+        default: 'set',
+        choices: ['set', 'increase', 'decrease'],
+        helpText: 'Whether to set the stock to the quantity, or increase or decrease it by the quantity.',
+      },
       {
         key: 'value',
         label: 'Quantity',
         type: 'integer',
         required: true,
-        helpText: 'The AVAILABLE stock to set, or the amount to add or subtract.',
+        helpText: 'The available stock to set, or the amount to add or subtract.',
       },
       {
         key: 'syncMarketplaces',
         label: 'Sync Marketplaces',
         type: 'boolean',
-        helpText: 'Push the new stock to live listings (anything reaching 0 is delisted).',
+        helpText: 'Whether to push the new stock to live listings, where anything that reaches 0 is delisted.',
       },
     ],
     // POST /v1/inventory/bulk-quantity (createInventoryBulkQuantity)
@@ -304,7 +319,7 @@ const updateOrder = {
   display: { label: 'Update Order', description: 'Updates the status, notes, tracking or label cost of an order.' },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Order', required: true, dynamic: DYNAMIC.order, helpText: 'Pick an order or map its Crossly order ID.' },
+      { key: 'id', label: 'Order', required: true, dynamic: DYNAMIC.order, helpText: 'Select an order, or map its ID from an earlier step.' },
       { key: 'status', label: 'Status', choices: ORDER_STATUSES },
       { key: 'notes', label: 'Notes', type: 'text', helpText: 'Up to 2000 characters.' },
       { key: 'trackingNumber', label: 'Tracking Number', helpText: 'Up to 100 characters.' },
@@ -312,13 +327,13 @@ const updateOrder = {
         key: 'carrier',
         label: 'Carrier',
         choices: CARRIERS,
-        helpText: 'The carrier of the tracking number. Pick one or enter another carrier name (up to 40 characters).',
+        helpText: 'The carrier of the tracking number, either one from the list or another carrier name of up to 40 characters.',
       },
       {
         key: 'labelCost',
         label: 'Label Cost',
         type: 'number',
-        helpText: 'What you paid for the postage, in dollars (0–10000). Counted as cost of sale.',
+        helpText: 'What you paid for the postage in dollars, which is counted as a cost of the sale.',
       },
     ],
     // PATCH /v1/orders/{id} (updateOrder)
@@ -350,24 +365,24 @@ const addTracking = {
   noun: 'Tracking',
   display: {
     label: 'Add Tracking',
-    description: 'Submits a tracking number and carrier for an order and notifies the marketplace.',
+    description: 'Adds a tracking number and carrier to an order and notifies the marketplace.',
   },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Order', required: true, dynamic: DYNAMIC.order, helpText: 'Pick an order or map its Crossly order ID.' },
-      { key: 'trackingNumber', label: 'Tracking Number', required: true, helpText: 'Spaces are removed.' },
+      { key: 'id', label: 'Order', required: true, dynamic: DYNAMIC.order, helpText: 'Select an order, or map its ID from an earlier step.' },
+      { key: 'trackingNumber', label: 'Tracking Number', required: true, helpText: 'The tracking number, with or without spaces.' },
       {
         key: 'carrier',
         label: 'Carrier',
         required: true,
         choices: CARRIERS,
-        helpText: 'Pick one or enter another carrier name.',
+        helpText: 'A carrier from the list, or another carrier name.',
       },
       {
         key: 'labelCost',
         label: 'Label Cost',
         type: 'number',
-        helpText: 'What you paid for the postage, in dollars (0–10000). Counted as cost of sale.',
+        helpText: 'What you paid for the postage in dollars, which is counted as a cost of the sale.',
       },
     ],
     // POST /v1/orders/{id}/tracking (createOrderTracking)
@@ -393,17 +408,17 @@ const respondToOffer = {
   noun: 'Offer',
   display: {
     label: 'Respond to Offer',
-    description: 'Accepts, declines or counters a buyer offer on a Crossly marketplace listing.',
+    description: "Accepts, declines, or counters a buyer's pending offer.",
   },
   operation: {
     inputFields: [
-      { key: 'id', label: 'Offer', required: true, dynamic: DYNAMIC.offer, helpText: 'Pick a pending offer or map its Crossly offer ID.' },
+      { key: 'id', label: 'Offer', required: true, dynamic: DYNAMIC.offer, helpText: 'Select a pending offer, or map its ID from an earlier step.' },
       { key: 'action', label: 'Action', required: true, choices: ['accept', 'decline', 'counter'] },
       {
         key: 'counterCents',
         label: 'Counter Amount (cents)',
         type: 'integer',
-        helpText: 'Required when countering, for example 8900 for $89.00.',
+        helpText: 'The counter amount in cents, such as 8900 for 89 dollars, which is required when countering.',
       },
     ],
     // POST /v1/offers/{id}/respond (createOfferRespond)
